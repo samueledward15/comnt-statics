@@ -1,6 +1,6 @@
 {
-  "name": "Trusses Lab · Comnt Academy",
-  "short_name": "Trusses Lab",
+  "name": "Comnt Statics · Trusses Lab",
+  "short_name": "Comnt Statics",
   "description": "Interactive truss analysis for first-year engineering: joints, sections and zero-force members.",
   "start_url": "./#/",
   "scope": "./",
