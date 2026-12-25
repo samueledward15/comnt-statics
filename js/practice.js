@@ -5,7 +5,7 @@ import { MODELS, WALK1 } from './content.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const FACE = n => `assets/faces/${n}.svg`;
+import { FACE } from './brand.js';
 const k = (a, b) => key(a, b);
 const s5 = Math.sqrt(3);
 const legend = `<div class="legend"><span><i class="lt"></i>Tension (T)</span><span><i class="lc"></i>Compression (C)</span><span><i class="lz"></i>Zero</span></div>`;
@@ -58,7 +58,7 @@ const EX = [
     { title: 'Step 2 · Joint C', joint: 'C', reactions: true, show: [k('B', 'C'), k('C', 'D')], ar: 'عند C: BC أفقي وCD رأسي، والـ reaction رأسي. مفيش أي قوة أفقية غير F<sub>BC</sub>.', eq: ['ΣF<sub>x</sub> = 0 → <span class="res">F<sub>BC</sub> = 0</span>', 'ΣF<sub>y</sub> = 0 → F<sub>CD</sub> + 125 = 0 → <span class="res">F<sub>CD</sub> = 125 N (C)</span>'] },
     { title: 'Step 3 · Joint D', joint: 'D', reactions: true, show: [k('B', 'C'), k('C', 'D'), k('B', 'D'), k('D', 'E')], ar: 'BD مايل: sin = 0.6 و cos = 0.8 (مثلث 0.6 × 0.8 × 1.0).', eq: ['ΣF<sub>y</sub>: −F<sub>CD</sub> − 0.6F<sub>BD</sub> = 0 → <span class="res">F<sub>BD</sub> = 208.33 N (T)</span>', 'ΣF<sub>x</sub>: −F<sub>DE</sub> − 0.8F<sub>BD</sub> − 200 = 0 → <span class="res">F<sub>DE</sub> = 366.67 N (C)</span>'] },
     { title: 'Step 4 · Joint E', joint: 'E', reactions: true, show: [k('B', 'C'), k('C', 'D'), k('B', 'D'), k('D', 'E'), k('A', 'E'), k('B', 'E')], ar: 'عند E عرفنا DE، وفاضل AE (مايل) و BE (رأسي).', eq: ['ΣF<sub>x</sub>: F<sub>DE</sub> − 0.8F<sub>AE</sub> = 0 → <span class="res">F<sub>AE</sub> = 458.33 N (C)</span>', 'ΣF<sub>y</sub>: −F<sub>BE</sub> − 0.6F<sub>AE</sub> − 400 = 0 → <span class="res">F<sub>BE</sub> = 125 N (C)</span>'] },
-    { title: 'Step 5 · Joint A', joint: 'A', reactions: true, show: [k('B', 'C'), k('C', 'D'), k('B', 'D'), k('D', 'E'), k('A', 'E'), k('B', 'E'), k('A', 'B')], ar: 'آخر مجهول: AB. وبعدها joint B تبقى check.', eq: ['ΣF<sub>x</sub>: F<sub>AB</sub> + 0.8F<sub>AE</sub> + X<sub>A</sub> = 0 → <span class="res">F<sub>AB</sub> = 166.67 N (T)</span>', 'Check at B: −166.67 + 0 + 0.8(208.33) = <span class="res">0 ✓</span>'] },
+    { title: 'Step 5 · Joint A', joint: 'A', reactions: true, show: [k('B', 'C'), k('C', 'D'), k('B', 'D'), k('D', 'E'), k('A', 'E'), k('B', 'E'), k('A', 'B')], ar: 'آخر مجهول: AB. وبعدها joint B تبقى check.', eq: ['ΣF<sub>x</sub>: F<sub>AB</sub> + 0.8F<sub>AE</sub> + X<sub>A</sub> = 0 → <span class="res">F<sub>AB</sub> = 166.67 N (T)</span>', 'Check at B: −166.67 + 0 + 0.8(208.33) = <span class="res">0 <i class="mk"></i></span>'] },
   ] },
   { id: 'ex-3', model: 'ex3', unit: 'kN', title: 'Example 3 · Reactions + zero members', page: 73, ask: 'Find the reactions at A and B, name the zero members, then the member forces.', steps: [
     { title: 'Joint B has one member', show: [], ar: 'الـ joint B عليها member واحد بس (BC) والـ reaction. يعني الاتنين لازم يكونوا على نفس الخط: R<sub>B</sub> في اتجاه BC (tan α = 8/6). أما A فعليها X<sub>A</sub> و Y<sub>A</sub>.', eq: [] },

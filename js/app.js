@@ -4,15 +4,15 @@ import { LESSONS, VIDEOS, MODELS, WALK1, FACTS } from './content.js';
 import { labs } from './labs.js';
 import { practice } from './practice.js';
 import { games } from './games.js';
+import { FACE, POSE, SPOT, SCENES, leaf, moving } from './brand.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app');
-const FACE = n => `assets/faces/${n}.svg`;
 
 // ---------- Saved progress (this device only) ----------
 const STORE = 'comnt-trusses-v1';
-const S = Object.assign({ done: {}, quiz: {}, comments: {}, visited: {}, theme: null }, JSON.parse(safeGet() || '{}'));
+const S = Object.assign({ done: {}, quiz: {}, comments: {}, visited: {}, theme: null, motion: null }, JSON.parse(safeGet() || '{}'));
 function safeGet() { try { return localStorage.getItem(STORE); } catch { return null; } }
 function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch { /* private mode */ } }
 
@@ -24,7 +24,16 @@ function applyTheme() {
   $('meta[name="theme-color"]').content = t === 'dark' ? '#22375C' : '#FFFBF3';
 }
 $('#themeBtn').addEventListener('click', () => {
-  S.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; save(); applyTheme(); route();
+  S.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; save(); document.documentElement.dataset.motion = S.motion || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
+applyTheme(); route();
+});
+
+// ---------- Motion (follows the device; the button overrides it) ----------
+const motionBtn = cls => `<button class="${cls}" type="button" data-motion-btn>${moving() ? 'Turn motion off' : 'Turn motion on'}</button>`;
+document.addEventListener('click', e => {
+  if (!e.target.closest('[data-motion-btn]')) return;
+  S.motion = moving() ? 'off' : 'on'; document.documentElement.dataset.motion = S.motion; save();
+  const y = scrollY; route(); window.scrollTo({ top: y, behavior: 'instant' });
 });
 
 // ---------- Toast ----------
@@ -57,22 +66,15 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 addEventListener('hashchange', route);
 
 // ---------- Icons ----------
-const ICON = {
-  concept: '<svg viewBox="0 0 20 20"><path d="M10 2.5a5.5 5.5 0 0 0-3.2 10v2h6.4v-2A5.5 5.5 0 0 0 10 2.5zM7.5 17.5h5"/></svg>',
-  try: '<svg viewBox="0 0 20 20"><path d="M4 16l2-6 8-8 4 4-8 8zM4 16l6-2"/></svg>',
-  trap: '<svg viewBox="0 0 20 20"><path d="M10 2.5l8 14.5H2z M10 8v4"/><circle cx="10" cy="14.6" r="1.1" fill="currentColor"/></svg>',
-  khamseena: '<svg viewBox="0 0 20 20"><path d="M5 3h10c0 3-2.6 4.5-2.6 7.5S14 15 14 17H6c0-2 1.6-3.5 1.6-6.5S5 6 5 3z M6.6 6.5h6.8"/></svg>',
-  tea: '<svg viewBox="0 0 20 20"><path d="M5 7h10l-1.2 9H6.2z M3 17.5h14 M8 5c-1-1.5 1-2 0-3.5 M12 5c-1-1.5 1-2 0-3.5"/></svg>',
-  comment: '<svg viewBox="0 0 20 20"><path d="M3 9c0-3.3 3-5.5 7-5.5s7 2.2 7 5.5-3 5.5-7 5.5c-.9 0-1.8-.1-2.6-.3L4 16l.9-3C3.7 12 3 10.6 3 9z"/></svg>',
-  video: '<svg viewBox="0 0 20 20"><rect x="2.5" y="4.5" width="15" height="11" rx="3"/><path d="M8.5 8v4l3.5-2z"/></svg>',
-  play: '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>',
-};
+const ICON = { play: '<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>' };
+const CHIP_ICON = { concept: 'lamp', try: 'pencil', trap: 'warning', khamseena: 'tea', tea: 'tea', comment: 'pencil', video: 'video' };
+const spot = (n, cls = '') => `<span class="spot ${cls}">${SPOT[n]}</span>`;
 const CHIP = {
   concept: ['mt-chip--sky', 'Concept'], try: ['mt-chip--try', 'Try this!'], trap: ['mt-chip--trap', 'Exam Trap!'],
   khamseena: ['mt-chip--khamseena', 'In a Khamseena'], tea: ['mt-chip--tea', 'Tea Break'], comment: ['mt-chip--comment', 'Leave a Comment!'], video: ['mt-chip--cream', 'Watch'],
 };
-const chip = (k, label) => `<span class="mt-chip ${CHIP[k][0]}">${ICON[k] || ''}${label || CHIP[k][1]}</span>`;
-const glass = `<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M3 2h14c0 4-3.4 6-3.4 10S16 18.5 16 22H4c0-3.5 2.4-6 2.4-10S3 6 3 2z M5 6.5h10 M7.5 22v-3 M12.5 22v-3"/></svg>`;
+const chip = (k, label) => `<span class="mt-chip ${CHIP[k][0]}">${spot(CHIP_ICON[k])}${label || CHIP[k][1]}</span>`;
+const glass = spot('tea', 'spot--tile');
 
 // =====================================================================
 // HOME
@@ -84,6 +86,7 @@ function home() {
   const r = solve(MODELS.pratt);
   app.innerHTML = `
   <section class="hero">
+    ${leaf('leaf--a')}${leaf('leaf--b')}
     <div>
       <div class="kicker">Statics · Chapter 5 · Hibbeler Ch. 6</div>
       <h1 class="hero__title">Trusses <span>Lab</span></h1>
@@ -92,10 +95,11 @@ function home() {
         <a class="mt-btn" href="#/lesson/${next.id}">${started ? 'Continue' : 'Start learning'} · L${next.id}</a>
         <a class="mt-btn mt-btn--secondary" href="#/learn">All lessons</a>
         <button class="mt-btn mt-btn--secondary install" id="installBtn">Install app</button>
+        ${moving() ? '' : motionBtn('mt-btn mt-btn--secondary')}
       </div>
     </div>
     <div class="hero__art">${svg(MODELS.pratt, { forces: r.forces, labels: false, hideLoads: true, width: 520, height: 230, pad: 34, uid: 'h', aria: 'A Pratt bridge truss: green members in tension, red in compression' })}
-      <img class="hero__face" src="${FACE('tea')}" alt="Dr. Mint with his tea">
+      <img class="hero__mint" src="${POSE('tea')}" alt="Dr. Mint with his tea" width="752" height="1512">
     </div>
   </section>
 
@@ -112,15 +116,16 @@ function home() {
         <p style="margin:0">امشي على الدروس بالترتيب. كل درس فيه: شرح ← تجربة بإيدك ← فخ امتحان ← استراحة شاي ← أسئلة ← فيديوهات ← كومنت.</p>
         <p style="margin:8px 0 0">تقدّمك بيتحفظ على الجهاز ده لوحده. ولو ضفت التطبيق للشاشة الرئيسية، هيشتغل حتى من غير نت (ما عدا الفيديوهات).</p>
       </div>
+      ${motionBtn('mt-btn mt-btn--secondary mt-btn--sm')}
     </div>
   </section>
 
   <section class="block">
     <div class="block__head"><h2>Labs, practice & games</h2></div>
     <div class="grid3">
-      ${soonCard('labs', 'Virtual Labs', 'Truss Builder · Joint Lab · Section Cutter — open now.', 'wow')}
-      ${soonCard('practice', 'Examples & Practice', '6 solved examples step by step + Assignment 5 (5-1 to 5-8) with hints.', 'think')}
-      ${soonCard('games', 'Games <span class="badge badge--done">New</span>', 'Zero-Force Hunter · T or C? · Start Here · Stable or Not?', 'starry')}
+      ${soonCard('labs', 'Virtual Labs', 'Truss Builder · Joint Lab · Section Cutter — open now.', 'flask')}
+      ${soonCard('practice', 'Examples & Practice', '6 solved examples step by step + Assignment 5 (5-1 to 5-8) with hints.', 'review')}
+      ${soonCard('games', 'Games <span class="badge badge--done">New</span>', 'Zero-Force Hunter · T or C? · Start Here · Stable or Not?', 'games')}
     </div>
   </section>`;
   bindInstall();
@@ -128,13 +133,13 @@ function home() {
 function lcard(l) {
   const done = S.done[l.id];
   return `<a class="lcard ${done ? 'is-done' : ''}" href="#/lesson/${l.id}">
-    <div class="lcard__top"><span class="lcard__n">${done ? '✓' : l.id}</span><span class="badge ${done ? 'badge--done' : ''}">${done ? 'Done' : l.mins + ' min'}</span></div>
+    <div class="lcard__top"><span class="lcard__n">${done ? '<i class="mk"></i>' : l.id}</span><span class="badge ${done ? 'badge--done' : ''}">${done ? 'Done' : l.mins + ' min'}</span></div>
     <div class="lcard__title">${l.title}</div>
     <div class="lcard__ar">${l.ar}</div>
   </a>`;
 }
-function soonCard(href, title, text, face) {
-  return `<a class="lcard" href="#/${href}"><div class="soon"><img src="${FACE(face)}" alt=""><div><div class="lcard__title">${title}</div><div class="muted" style="font-size:15px;margin-top:6px">${text}</div></div></div></a>`;
+function soonCard(href, title, text, icon) {
+  return `<a class="lcard" href="#/${href}"><div class="soon">${spot(icon, 'spot--lg')}<div><div class="lcard__title">${title}</div><div class="muted" style="font-size:15px;margin-top:6px">${text}</div></div></div></a>`;
 }
 
 // =====================================================================
@@ -160,7 +165,7 @@ function lesson(id) {
   ${L.sections.map(s => `<section class="block" id="s-${s.id}"><div class="block__head" ${s.chip === 'trap' ? 'hidden' : ''}>${chip(s.chip, s.chip === 'concept' || s.chip === 'video' ? s.title : undefined)}${s.chip !== 'concept' && s.chip !== 'video' && CHIP[s.chip][1] !== s.title ? `<h3>${s.title}</h3>` : ''}</div><div class="stack">${s.blocks.map((b, i) => block(b, L, s, i)).join('')}</div></section>`).join('')}
   <div class="lfoot">
     ${prev ? `<a class="mt-btn mt-btn--secondary" href="#/lesson/${prev.id}">← L${prev.id}</a>` : '<span></span>'}
-    <button class="mt-btn" id="doneBtn">${S.done[L.id] ? '✓ Done · ' : 'Mark as done'}${S.done[L.id] && next ? 'Next lesson →' : S.done[L.id] ? 'Back home' : ''}</button>
+    <button class="mt-btn" id="doneBtn">${S.done[L.id] ? '<i class="mk"></i> Done · ' : 'Mark as done'}${S.done[L.id] && next ? 'Next lesson →' : S.done[L.id] ? 'Back home' : ''}</button>
   </div>`;
   // section jump links (keep hash routing intact)
   $$('.toc a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); $('#s-' + a.dataset.go).scrollIntoView({ behavior: 'smooth' }); }));
@@ -174,7 +179,7 @@ function lesson(id) {
   $('#doneBtn').addEventListener('click', () => {
     if (S.done[L.id]) { location.hash = next ? `#/lesson/${next.id}` : '#/'; return; }
     S.done[L.id] = Date.now(); save(); progress();
-    toast(next ? 'You got it! كده إنت فهمتها!' : 'All 6 lessons done! أنت جامد 🎉', next ? 'laugh' : 'starry');
+    toast(next ? 'You got it! كده إنت فهمتها!' : 'All 6 lessons done! أنت جامد', next ? 'laugh' : 'starry');
     lesson(L.id);
   });
 }
@@ -185,7 +190,7 @@ function block(b, L, s, i) {
     case 'formula': return `<div class="formula">${b.html}</div>`;
     case 'widget': return `<div data-widget="${b.id}"></div>`;
     case 'khamseena': return `<div class="khamseena">${glass}<div><div class="khamseena__k">في الخمسينة</div><div class="khamseena__t">${b.ar}</div></div></div>`;
-    case 'trap': return `<div class="trap"><div class="trap__head"><img src="${FACE('glare')}" alt=""><b>Exam Trap!</b><span class="ar" style="margin-inline-start:auto;font-weight:700">فخ امتحان!</span></div><div class="trap__body"><div class="trap__bad"><div class="trap__lbl">✗ Common mistake</div><div class="ar">${b.bad}</div></div><div class="trap__good"><div class="trap__lbl">✓ Do this instead</div><div class="ar">${b.good}</div></div></div></div>`;
+    case 'trap': return `<div class="trap"><div class="trap__head">${spot('warning')}<b>Exam Trap!</b><span class="ar" style="margin-inline-start:auto;font-weight:700">فخ امتحان!</span></div><div class="trap__body"><div class="trap__bad"><div class="trap__lbl">Common mistake</div><div class="ar">${b.bad}</div></div><div class="trap__good"><div class="trap__lbl"><i class="mk"></i> Do this instead</div><div class="ar">${b.good}</div></div></div></div>`;
     case 'tea': return `<div class="tea"><div class="block__head" style="margin-bottom:10px">${chip('tea')}<span class="ar" style="font-weight:700">استراحة شاي: الخلاصة في ٣٠ ثانية</span></div><ul class="ar">${b.items.map(x => `<li><span>${x}</span></li>`).join('')}</ul></div>`;
     case 'quiz': return `<div data-quiz="${L.id}-${s.id}"></div>`;
     case 'videos': return `<div class="vids">${b.ids.map(id => `<div data-vid="${id}"></div>`).join('')}</div>`;
@@ -235,7 +240,7 @@ function mountComment(el, L) {
   const q = decodeURIComponent(el.dataset.q);
   el.innerHTML = `<div class="withface"><div class="cbox"><div class="cbox__q">${q}</div>
     <textarea dir="auto" placeholder="اكتب رأيك أو سؤالك هنا… / Write your answer…">${S.comments[L.id] || ''}</textarea>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap"><span class="ar" style="font-size:14px">بيتحفظ على جهازك. اسأل بيه المدرس في الحصة الجاية!</span><span class="saved">Saved ✓</span></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;gap:8px;flex-wrap:wrap"><span class="ar" style="font-size:14px">بيتحفظ على جهازك. اسأل بيه المدرس في الحصة الجاية!</span><span class="saved">Saved</span></div></div>
     <img src="${FACE('think')}" alt=""></div>`;
   let t; const ta = $('textarea', el), sv = $('.saved', el);
   ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { S.comments[L.id] = ta.value; save(); sv.classList.add('is-on'); setTimeout(() => sv.classList.remove('is-on'), 1200); }, 400); });
@@ -282,7 +287,7 @@ WIDGETS.anatomy = el => {
   el.innerHTML = stage('Anatomy of a truss', 'Tap the numbered dots · دوس على الأرقام', `<div class="grid2" style="align-items:center">
     <div>${svg(model, { labels: false, width: 560, height: 330, uid: 'an', overlay: (X, Y) =>
       hot('member', X(2.25) + 2, Y(1.8) - 2, 1) + hot('joint', X(3), Y(0) - 26, 2) + hot('pin', X(0) - 34, Y(0) + 24, 3) + hot('roller', X(6) + 34, Y(0) + 24, 4) + hot('load', X(3) + 24, Y(2.4) - 44, 5) })}</div>
-    <div class="bubble bubble--soft ar" id="anInfo" aria-live="polite"><div class="bubble__who"><img src="${FACE('talk')}" alt="">Dr. Mint</div>دوس على أي رقم وأنا أقولك ده إيه 👆</div></div>`);
+    <div class="bubble bubble--soft ar" id="anInfo" aria-live="polite"><div class="bubble__who"><img src="${FACE('talk')}" alt="">Dr. Mint</div>دوس على أي رقم وأنا أقولك ده إيه</div></div>`);
   $$('.hot', el).forEach(h => {
     const go = () => { $$('.hot', el).forEach(x => x.classList.toggle('is-on', x === h)); const [n, d] = INFO[h.dataset.k]; $('#anInfo', el).innerHTML = `<div class="bubble__who"><img src="${FACE('talk')}" alt="">${n}</div>${d}`; };
     h.addEventListener('click', go); h.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), go()));
@@ -316,7 +321,7 @@ WIDGETS.squareTriangle = el => {
     let tr = `<svg class="truss-svg" viewBox="0 0 ${W} ${H}">${defs}${ground}${line(tp[0], tp[1], p > .02 ? col('T') : undefined)}${line(tp[0], tp[2], p > .02 ? col('T') : undefined)}${line(tp[1], tp[2], p > .02 ? col('C') : undefined)}${pins(tp)}${pushArrow(tp[2])}<text x="${W / 2}" y="28" text-anchor="middle" style="font:800 18px var(--font-brand);fill:var(--ink)">Triangle</text></svg>`;
     $('#sq', el).innerHTML = sq; $('#tr', el).innerHTML = tr;
     $('#stro', el).innerHTML = p < 0.02 ? `<span class="pill pill--info">Drag the slider to push both shapes</span>` :
-      `<span class="pill ${braced ? 'pill--ok' : 'pill--bad'}">${braced ? 'Square + diagonal: rigid ✓' : 'Square: it folds! ✗'}</span><span class="pill pill--ok">Triangle: rigid ✓</span>${p > .02 ? legend : ''}`;
+      `<span class="pill ${braced ? 'pill--ok' : 'pill--bad'}">${braced ? 'Square + diagonal: <i class="mk"></i> rigid' : 'Square: it folds!'}</span><span class="pill pill--ok">Triangle: <i class="mk"></i> rigid</span>${p > .02 ? legend : ''}`;
   };
   $('#push', el).addEventListener('input', draw);
   $('#brace', el).addEventListener('click', e => { braced = !braced; e.currentTarget.setAttribute('aria-pressed', braced); e.currentTarget.textContent = braced ? '− Remove the diagonal' : '+ Add a diagonal to the square'; draw(); if (braced) toast('Two triangles = rigid!', 'wow'); });
@@ -327,9 +332,9 @@ WIDGETS.squareTriangle = el => {
 WIDGETS.irl = el => {
   const sky = 'var(--comnt-sky)', nv = '#22375C', gr = '#7BB526';
   const ill = {
-    bridge: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="${sky}"/><rect y="118" width="240" height="32" fill="#4F84C4"/><rect x="0" y="100" width="34" height="50" fill="${gr}"/><rect x="206" y="100" width="34" height="50" fill="${gr}"/><g stroke="${nv}" stroke-width="4" stroke-linecap="round" fill="none"><path d="M24 100H216M44 60H196M24 100L44 60M216 100L196 60"/>${[44, 72, 100, 128, 156, 184].map((x, i) => `<path d="M${x + 28 * (i < 3 ? 0 : 1) - (i < 3 ? 0 : 28)} 60V100"/>`).join('')}<path d="M44 60L72 100M72 60L100 100M100 60L128 100M156 60L128 100M184 60L156 100M196 60L184 100M44 100V60"/></g><rect x="20" y="98" width="200" height="6" fill="${nv}"/></svg>`,
-    roof: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="${sky}"/><rect x="34" y="96" width="172" height="54" fill="#F3EAD7" stroke="${nv}" stroke-width="3"/><rect x="104" y="112" width="32" height="38" fill="${nv}"/><g stroke="${nv}" stroke-width="4" stroke-linecap="round" fill="none"><path d="M22 96H218L120 34Z"/><path d="M120 34V96M71 65L95 96L120 70L145 96L169 65"/></g><path d="M16 98L120 30L224 98" stroke="#E0604E" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-    crane: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="${sky}"/><rect y="132" width="240" height="18" fill="${gr}"/><g stroke="${nv}" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M86 132V36M104 132V36"/>${[132, 116, 100, 84, 68, 52].map(y => `<path d="M86 ${y}L104 ${y - 16}M86 ${y - 16}H104"/>`).join('')}<path d="M40 36H222M40 24H190M40 24V36M190 24L222 36"/>${[58, 76, 94, 112, 130, 148, 166, 184].map(x => `<path d="M${x - 18} 36L${x} 24L${x + 18} 36"/>`).join('')}<path d="M95 36V8M95 8L40 24M95 8L190 24"/><path d="M200 36V84"/></g><rect x="40" y="36" width="22" height="16" fill="#7B4B2A"/><rect x="190" y="84" width="20" height="14" rx="3" fill="#EF8575" stroke="${nv}" stroke-width="3"/></svg>`,
+    bridge: SCENES.bridge.replace('0 0 400 300', '0 40 400 250'),
+    roof: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="${sky}"/><rect x="34" y="96" width="172" height="54" fill="#F3EAD7" stroke="${nv}" stroke-width="3"/><rect x="104" y="112" width="32" height="38" fill="${nv}"/><g stroke="${nv}" stroke-width="4" stroke-linecap="round" fill="none"><path d="M22 96H218L120 34Z"/><path d="M120 34V96M71 65L95 96L120 70L145 96L169 65"/></g><path d="M16 98L120 30L224 98" stroke="#D9472B" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    crane: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="${sky}"/><rect y="132" width="240" height="18" fill="${gr}"/><g stroke="${nv}" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M86 132V36M104 132V36"/>${[132, 116, 100, 84, 68, 52].map(y => `<path d="M86 ${y}L104 ${y - 16}M86 ${y - 16}H104"/>`).join('')}<path d="M40 36H222M40 24H190M40 24V36M190 24L222 36"/>${[58, 76, 94, 112, 130, 148, 166, 184].map(x => `<path d="M${x - 18} 36L${x} 24L${x + 18} 36"/>`).join('')}<path d="M95 36V8M95 8L40 24M95 8L190 24"/><path d="M200 36V84"/></g><rect x="40" y="36" width="22" height="16" fill="#7B4B2A"/><rect x="190" y="84" width="20" height="14" rx="3" fill="#FFC929" stroke="${nv}" stroke-width="3"/></svg>`,
     pylon: `<svg viewBox="0 0 240 150"><rect width="240" height="150" fill="${sky}"/><rect y="134" width="240" height="16" fill="#C9A86B"/><g stroke="${nv}" stroke-width="3.5" stroke-linecap="round" fill="none"><path d="M92 134L112 20M148 134L128 20M112 20H128"/>${[[96, 114, 144, 114], [100, 92, 140, 92], [104, 70, 136, 70], [108, 48, 132, 48]].map(([a, b, c, d]) => `<path d="M${a} ${b}H${c}M${a} ${b}L${c - 4} ${b - 22}M${c} ${b}L${a + 4} ${b - 22}"/>`).join('')}<path d="M92 134L144 114M148 134L96 114"/><path d="M60 52H180M70 32H170M60 52L104 70M180 52L136 70M70 32L110 48M170 32L130 48"/></g><g fill="${nv}">${[60, 180, 70, 170].map((x, i) => `<circle cx="${x}" cy="${i < 2 ? 58 : 38}" r="4"/>`).join('')}</g><path d="M0 64Q30 74 60 58M180 58Q210 74 240 64M0 44Q35 52 70 38M170 38Q205 52 240 44" stroke="${nv}" stroke-width="1.5" fill="none"/></svg>`,
   };
   const cards = [['bridge', 'Bridges', 'كباري الحديد زي كوبري إمبابة: Pratt / Warren trusses'], ['roof', 'Roofs', 'سقف المخازن والمصانع والصالات: roof trusses'], ['crane', 'Tower cranes', 'ذراع ونش البرج في أي موقع إنشاء'], ['pylon', 'Power pylons', 'أبراج الكهربا الضغط العالي: space truss']];
@@ -352,10 +357,10 @@ WIDGETS.grow = el => {
     const mdl = growModel(step), { M, J } = counts(mdl);
     const newM = step ? mdl.members.slice(-2).map(([a, b]) => key(a, b)) : mdl.members.map(([a, b]) => key(a, b));
     $('#gsv', el).innerHTML = svg({ ...mdl, joints: { ...mdl.joints, _: [6, 0], __: [0, 1.6] } }, { highlightMembers: newM, width: 620, height: 250, pad: 40, uid: 'g' }).replace(/<g class="jnt[^"]*" data-j="_{1,2}">.*?<\/g>/g, '');
-    $('#gro', el).innerHTML = `<span class="pill">J = <b>${J}</b></span><span class="pill">M = <b>${M}</b></span><span class="pill">2J − 3 = <b>${2 * J - 3}</b></span><span class="pill pill--ok">M = 2J − 3 ✓</span>`;
+    $('#gro', el).innerHTML = `<span class="pill">J = <b>${J}</b></span><span class="pill">M = <b>${M}</b></span><span class="pill">2J − 3 = <b>${2 * J - 3}</b></span><span class="pill pill--ok">M = 2J − 3 <i class="mk"></i></span>`;
     $('#gAdd', el).disabled = step >= 4; $('#gBack', el).disabled = step === 0;
   };
-  $('#gAdd', el).onclick = () => { step++; draw(); if (step === 4) toast('A Warren truss! Still simple ✓', 'wow'); };
+  $('#gAdd', el).onclick = () => { step++; draw(); if (step === 4) toast('A Warren truss! Still simple', 'wow'); };
   $('#gBack', el).onclick = () => { step--; draw(); };
   $('#gReset', el).onclick = () => { step = 0; draw(); };
   draw();
@@ -379,8 +384,8 @@ WIDGETS.countCheck = el => {
     $$('button', card).forEach(b => b.onclick = () => {
       const j = +b.dataset.j; $$('button', card).forEach(x => x.setAttribute('aria-pressed', x === b));
       const ok = j === it.a;
-      $('[data-fb]', card).innerHTML = `<b>${ok ? '✓' : '✗'}</b> J = ${J} ، M = ${M} ، و 2J − 3 = ${2 * J - 3} ← ${['M أقل: الشكل هيتطبق', 'M = 2J − 3: simple و stable', 'M أكبر: فيه member زيادة (redundant)'][it.a]}`;
-      b.style.background = ok ? 'var(--mint)' : 'var(--salmon)';
+      $('[data-fb]', card).innerHTML = `<b>${ok ? 'Right!' : 'Not yet.'}</b> J = ${J} ، M = ${M} ، و 2J − 3 = ${2 * J - 3} ← ${['M أقل: الشكل هيتطبق', 'M = 2J − 3: simple و stable', 'M أكبر: فيه member زيادة (redundant)'][it.a]}`;
+      b.style.background = ok ? 'var(--mint)' : 'var(--cream)'; b.style.color = 'var(--comnt-navy)';
     });
   });
 };
@@ -431,7 +436,7 @@ WIDGETS.walk1 = el => {
     $('#wPrev', el).disabled = i === 0;
     $('#wNext', el).textContent = i === WALK1.length - 1 ? 'Start over ↺' : 'Next →';
   };
-  $('#wNext', el).onclick = () => { if (i === WALK1.length - 1) { i = 0; } else { i++; if (i === WALK1.length - 1) toast('Check = 0 ✓ The whole solution is right!', 'starry'); } draw(); };
+  $('#wNext', el).onclick = () => { if (i === WALK1.length - 1) { i = 0; } else { i++; if (i === WALK1.length - 1) toast('Check = 0. The whole solution is right!', 'starry'); } draw(); };
   $('#wPrev', el).onclick = () => { i = Math.max(0, i - 1); draw(); };
   $$('.stepnav button', el).forEach(b => b.onclick = () => { i = +b.dataset.k; draw(); });
   draw();
@@ -461,7 +466,7 @@ WIDGETS.cutter = el => {
       return [m, `ΣM<sub>${jn ? jn[0] : `(${fmt(P[0])}, ${fmt(P[1])})`}</sub> = 0`];
     });
     $('#cpv', el).textContent = panel;
-    $('#cinfo', el).innerHTML = `<div class="readout"><span class="pill ${cut.length <= 3 ? 'pill--ok' : 'pill--bad'}">Members cut: <b>${cut.length}</b> ${cut.length <= 3 ? '≤ 3 ✓' : '> 3 ✗'}</span><span class="pill pill--info">Reactions: Y<sub>L0</sub> = 25 kN, N<sub>L6</sub> = 25 kN</span></div>
+    $('#cinfo', el).innerHTML = `<div class="readout"><span class="pill ${cut.length <= 3 ? 'pill--ok' : 'pill--bad'}">Members cut: <b>${cut.length}</b> ${cut.length <= 3 ? '≤ 3 <i class="mk"></i>' : '> 3'}</span><span class="pill pill--info">Reactions: Y<sub>L0</sub> = 25 kN, N<sub>L6</sub> = 25 kN</span></div>
     <table class="results"><thead><tr><th>Cut member</th><th>Use</th><th>Force</th><th>T/C</th></tr></thead><tbody>${how.map(([m, h]) => { const f = sol.forces[key(...m)]; return `<tr><td>${m[0]}${m[1]}</td><td>${h}</td><td>${fmt(Math.abs(f), 2)} kN</td><td class="tag-${state(f)}">${state(f) === 'Z' ? '0' : state(f)}</td></tr>`; }).join('')}</tbody></table>
     <p class="ar muted" style="margin:10px 0 0;font-size:15px">لاحظ: الإجابة واحدة سواء أخدت الحتة اليمين أو الشمال. اختار الحتة اللي قواها أقل عشان حساباتك تبقى أسهل.${panel === 3 || panel === 4 ? ' وفي النص، الـ top chord أكبر قوة Compression في الكوبري كله.' : ''}</p>`;
   };
@@ -513,7 +518,7 @@ WIDGETS.hunter = el => {
     const right = [...picks].filter(k => zeros.has(k)), wrong = [...picks].filter(k => !zeros.has(k)), missed = [...zeros].filter(k => !picks.has(k));
     const perfect = !wrong.length && !missed.length;
     $('#hout', el).innerHTML = `<div class="readout"><span class="pill pill--ok">Found: <b>${right.length}/${zeros.size}</b></span>${wrong.length ? `<span class="pill pill--bad">Not zero: ${wrong.join(', ')}</span>` : ''}${missed.length ? `<span class="pill pill--info">Missed (blue): ${missed.join(', ')}</span>` : ''}</div>
-      <div class="withface" style="margin-top:14px"><div class="bubble ${perfect ? 'bubble--mint' : 'bubble--soft'}"><b>${perfect ? 'Perfect hunt! صيّاد محترف 🎯' : 'Here’s the logic:'}</b><ul class="ar" style="margin:6px 0 0;padding-inline-start:20px">${[...zeros].map(k => `<li>${WHY[k] || k}</li>`).join('')}</ul></div><img src="${FACE(perfect ? 'starry' : 'think')}" alt=""></div>`;
+      <div class="withface" style="margin-top:14px"><div class="bubble ${perfect ? 'bubble--mint' : 'bubble--soft'}"><b>${perfect ? 'Perfect hunt! صيّاد محترف' : 'Here’s the logic:'}</b><ul class="ar" style="margin:6px 0 0;padding-inline-start:20px">${[...zeros].map(k => `<li>${WHY[k] || k}</li>`).join('')}</ul></div><img src="${FACE(perfect ? 'starry' : 'think')}" alt=""></div>`;
     if (perfect) toast('All zero-force members found!', 'starry');
   };
   $('#hShow', el).onclick = e => { showAll = !showAll; e.currentTarget.textContent = showAll ? 'Hide forces' : 'Show all forces'; draw(); };
@@ -533,4 +538,5 @@ function bindInstall() {
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 
+document.documentElement.dataset.motion = S.motion || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on');
 applyTheme(); route();

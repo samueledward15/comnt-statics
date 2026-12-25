@@ -311,7 +311,7 @@ export const WALK1 = [
   { title: 'Step 4 · Joint C', joint: 'C', reactions: true, show: ['AB', 'AD', 'BD', 'BC', 'CD'], ar: 'عند C فاضل مجهول واحد: F<sub>CD</sub>. نستخدم ΣF<sub>y</sub>.',
     eq: ['ΣF<sub>y</sub> = 0: 0.6 F<sub>CD</sub> = 900 → <span class="res">F<sub>CD</sub> = 1500 N (C)</span>'] },
   { title: 'Step 5 · Check', joint: 'C', reactions: true, show: ['AB', 'AD', 'BD', 'BC', 'CD'], ar: 'فاضل معادلة ما استخدمناهاش: ΣF<sub>x</sub> عند C. لو طلعت صفر يبقى الحل كله صح. 🎉',
-    eq: ['ΣF<sub>x</sub> = N<sub>C</sub> − 0.8 F<sub>CD</sub> = 1200 − 0.8(1500) = <span class="res">0 ✓</span>'] },
+    eq: ['ΣF<sub>x</sub> = N<sub>C</sub> − 0.8 F<sub>CD</sub> = 1200 − 0.8(1500) = <span class="res">0 <i class="mk"></i></span>'] },
 ];
 
 // Home "In a Khamseena" facts

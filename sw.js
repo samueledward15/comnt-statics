@@ -1,8 +1,8 @@
 // Trusses Lab service worker: app shell offline, fonts cached on first use, YouTube always online.
-const V = 'trusses-v11';
-const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/truss.js', 'js/content.js', 'js/labs.js', 'js/practice.js', 'js/games.js', 'manifest.webmanifest',
+const V = 'trusses-v12';
+const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/brand.js', 'js/truss.js', 'js/content.js', 'js/labs.js', 'js/practice.js', 'js/games.js', 'manifest.webmanifest',
   'assets/logo/comnt-logo-animated.svg', 'assets/logo/comnt-logo-animated-reverse.svg', 'icons/favicon.svg', 'icons/icon-192.png',
-  ...['happy', 'talk', 'think', 'wow', 'laugh', 'glare', 'tea', 'starry', 'sweat', 'wink'].map(f => `assets/faces/${f}.svg`)];
+  ...['live', 'still'].flatMap(m => ['happy', 'talk', 'think', 'wow', 'laugh', 'glare', 'tea', 'starry', 'sweat', 'wink', 'pose-tea'].map(f => `assets/mint/${m}/${f}.svg`))];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));

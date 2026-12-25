@@ -4,7 +4,8 @@ import { MODELS } from './content.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const FACE = n => `assets/faces/${n}.svg`;
+import { FACE, SPOT } from './brand.js';
+const spot = (n, cls = '') => `<span class="spot ${cls}">${SPOT[n]}</span>`;
 const clone = o => JSON.parse(JSON.stringify(o));
 const legend = `<div class="legend"><span><i class="lt"></i>Tension (T)</span><span><i class="lc"></i>Compression (C)</span><span><i class="lz"></i>Zero</span></div>`;
 const LS = 'comnt-trusses-builder-v1';
@@ -55,13 +56,13 @@ export function labs(app, arg, ctx) {
   if (arg === 'builder') return builder(app);
   if (arg === 'joint') return jointLab(app);
   if (arg === 'cutter') return cutterLab(app);
-  const card = (href, t, ar, face, art) => `<a class="lcard" href="#/labs/${href}"><div class="lcard__mini">${art}</div><div class="lcard__title">${t}</div><div class="lcard__ar">${ar}</div><div class="soon" style="margin-top:auto"><span class="mt-btn mt-btn--sm">Open lab →</span><img src="${FACE(face)}" alt="" style="width:54px;margin-inline-start:auto"></div></a>`;
+  const card = (href, t, ar, icon, art) => `<a class="lcard" href="#/labs/${href}"><div class="lcard__mini">${art}</div><div class="lcard__title">${t}</div><div class="lcard__ar">${ar}</div><div class="soon" style="margin-top:auto"><span class="mt-btn mt-btn--sm">Open lab →</span>${spot(icon, 'spot--end')}</div></a>`;
   const r = solve(MODELS.warren);
   app.innerHTML = `<div class="lhead"><div><div class="kicker">Virtual Labs</div><h1>Build. Load. Break. Learn.</h1><div class="lhead__ar">تلات معامل تجرّب فيها بإيدك: ابني أي truss وشوف القوى بتتحسب على طول، وازن الـ joint بنفسك، واقطع الكوبري في أي حتة.</div></div><img class="lhead__face" src="${FACE('wow')}" alt=""></div>
   <div class="block grid3">
-    ${card('builder', 'Truss Builder', 'ارسم joints وmembers، حط supports وأحمال، والـ solver يحلّ ويلوّن كل member على طول.', 'starry', svg(r.ok ? MODELS.warren : MODELS.warren, { forces: r.forces, labels: false, hideLoads: true, width: 300, height: 120, pad: 22, uid: 'l1' }))}
-    ${card('joint', 'Joint Lab', 'وازن القوى على الـ pin بإيدك. لما ΣF = 0، مضلع القوى بيقفل.', 'think', jointThumb())}
-    ${card('cutter', 'Section Cutter', 'اسحب خط القطع في أي اتجاه، وشوف الـ members المقطوعة ونقطة الـ moment الذهبية.', 'wink', svg(MODELS.pratt, { labels: false, hideLoads: true, width: 300, height: 120, pad: 22, uid: 'l3', cut: { x: 5 }, dim: ['L3L4', 'L4L5', 'L5L6', 'U3U4', 'U4U5', 'L6U5', 'L4U4', 'L5U5', 'L3U4', 'L4U5', 'L3U3'] }))}
+    ${card('builder', 'Truss Builder', 'ارسم joints وmembers، حط supports وأحمال، والـ solver يحلّ ويلوّن كل member على طول.', 'crane', svg(r.ok ? MODELS.warren : MODELS.warren, { forces: r.forces, labels: false, hideLoads: true, width: 300, height: 120, pad: 22, uid: 'l1' }))}
+    ${card('joint', 'Joint Lab', 'وازن القوى على الـ pin بإيدك. لما ΣF = 0، مضلع القوى بيقفل.', 'magnet', jointThumb())}
+    ${card('cutter', 'Section Cutter', 'اسحب خط القطع في أي اتجاه، وشوف الـ members المقطوعة ونقطة الـ moment الذهبية.', 'scissors', svg(MODELS.pratt, { labels: false, hideLoads: true, width: 300, height: 120, pad: 22, uid: 'l3', cut: { x: 5 }, dim: ['L3L4', 'L4L5', 'L5L6', 'U3U4', 'U4U5', 'L6U5', 'L4U4', 'L5U5', 'L3U4', 'L4U5', 'L3U3'] }))}
   </div>
   <div class="block withface"><div class="bubble bubble--soft ar"><b>نصيحة Dr. Mint:</b> حل المسألة على الورق الأول، وبعدين ابنيها في الـ Builder واتأكد من إجابتك. لو الإجابتين اختلفوا، ارجع للـ FBD بتاعك.</div><img src="${FACE('talk')}" alt=""></div>`;
 }
@@ -184,7 +185,7 @@ function builder(app) {
       unstable: ['Unstable', `المجاهيل (${Mm} + ${R} = ${Mm + R}) أقل من المعادلات (2J = ${2 * J}). الـ truss هيتحرك، فزوّد member أو support.`, 'sweat'],
       indeterminate: ['Statically indeterminate', `المجاهيل (${Mm + R}) أكتر من المعادلات (${2 * J}). الـ statics لوحدها مش كفاية، فشيل member أو support زيادة.`, 'think'],
       geometry: ['Unstable shape', 'العدد مظبوط بس الشكل نفسه بيتحرك: فيه panel من غير diagonal، أو supports كلها في نفس الاتجاه.', 'sweat'],
-    }[sol.reason] || ['Solved ✓', `<span class="math">M + R = ${Mm} + ${R} = ${2 * J} = 2J</span> والشكل ثابت، يعني الـ truss <b>stable</b> و <b>statically determinate</b>.`, 'laugh'];
+    }[sol.reason] || ['Solved <i class="mk"></i>', `<span class="math">M + R = ${Mm} + ${R} = ${2 * J} = 2J</span> والشكل ثابت، يعني الـ truss <b>stable</b> و <b>statically determinate</b>.`, 'laugh'];
     const noLoad = ok && !M.loads.length;
     if (ok && sol.warn) { msg[0] = 'Balanced — but unstable!'; msg[1] = `المجاهيل (${Mm + R}) أقل من المعادلات (${2 * J})، يعني الـ truss ممكن يتحرك (mechanism). الأحمال دي بالصدفة متزنة فطلعت القوى، بس أي حمل أفقي هيوقعه. زوّد member أو support.`; msg[2] = 'sweat'; }
     $('#bStatus', app).innerHTML = `<div class="soon"><img src="${FACE(msg[2])}" alt="" style="width:58px"><div><div class="stage__title">${msg[0]}</div><div class="readout" style="margin-top:6px"><span class="pill">J <b>${J}</b></span><span class="pill">M <b>${Mm}</b></span><span class="pill">R <b>${R}</b></span><span class="pill ${ok && !sol.warn ? 'pill--ok' : 'pill--bad'}">M+R ${Mm + R === 2 * J ? '=' : Mm + R < 2 * J ? '<' : '>'} 2J</span></div></div></div><p class="ar" style="margin:10px 0 0;font-size:15px">${noLoad ? 'الـ truss stable بس مفيش أحمال. اختار أداة Load وحط حمل.' : msg[1]}</p>`;
@@ -318,7 +319,7 @@ function jointLab(app) {
   }
   const markers = cols => `<defs>${cols.map(c => `<marker id="jm-${c.replace(/[^a-z]/gi, '')}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}</defs>`;
   const colorOf = f => f.kind === 'load' ? 'var(--cinnamon)' : f.kind === 'react' ? '#4F84C4' : Math.abs(val(f)) < 1e-9 ? 'var(--z-color)' : val(f) > 0 ? 'var(--t-color)' : 'var(--c-color)';
-  const COLS = ['var(--cinnamon)', '#4F84C4', 'var(--t-color)', 'var(--c-color)', 'var(--z-color)', 'var(--salmon)'];
+  const COLS = ['var(--cinnamon)', '#4F84C4', 'var(--t-color)', 'var(--c-color)', 'var(--z-color)', 'var(--hl)'];
 
   function draw() {
     // FBD: every force drawn as an arrow from the pin (tension pulls the pin toward the member)
@@ -340,7 +341,7 @@ function jointLab(app) {
       g += `<text x="${lx}" y="${ly + 5}" text-anchor="middle" class="jlbl${f.kind === 'unk' ? ' is-unk' : ''}">${f.name === 'P' ? 'P' : subName(f.name)}${f.kind === 'unk' ? '' : ` = ${fmt(Math.abs(val(f)), 1)}`}</text>`;
     });
     const R = sum(), rl = Math.hypot(...R) * sc;
-    if (Math.hypot(...R) > tol()) g += arrowSvg(cx, cy, cx + R[0] * sc, cy - R[1] * sc, 'var(--salmon)', 4, '8 6');
+    if (Math.hypot(...R) > tol()) g += arrowSvg(cx, cy, cx + R[0] * sc, cy - R[1] * sc, 'var(--hl)', 4, '8 6');
     g += `<circle cx="${cx}" cy="${cy}" r="12" fill="var(--surface-raised)" stroke="var(--outline)" stroke-width="3.5"/><text x="${cx + 16}" y="${cy - 16}" class="jlbl">${C.joint}</text>`;
     $('#jFbd', app).innerHTML = `<svg class="truss-svg" viewBox="0 0 ${W} ${H}">${g}</svg>`;
 
@@ -355,9 +356,9 @@ function jointLab(app) {
     let pg = markers(COLS);
     order.forEach((f, i) => { const a = pts[i], b = pts[i + 1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) * ps > 3) pg += arrowSvg(PX(a[0]), PY(a[1]), PX(b[0]), PY(b[1]), colorOf(f), 5); pg += `<text x="${(PX(a[0]) + PX(b[0])) / 2 + 8}" y="${(PY(a[1]) + PY(b[1])) / 2 - 8}" class="jlbl jlbl--sm">${f.name === 'P' ? 'P' : subName(f.name)}</text>`; });
     const closed = Math.hypot(...R) <= tol();
-    pg += `<circle cx="${PX(0)}" cy="${PY(0)}" r="7" fill="${closed ? 'var(--mint)' : 'var(--salmon)'}" stroke="var(--outline)" stroke-width="3"/>`;
-    if (!closed) pg += `<line x1="${PX(pts[pts.length - 1][0])}" y1="${PY(pts[pts.length - 1][1])}" x2="${PX(0)}" y2="${PY(0)}" stroke="var(--salmon)" stroke-width="3" stroke-dasharray="6 6"/>`;
-    $('#jPoly', app).innerHTML = `<svg class="truss-svg" viewBox="0 0 ${PW} ${PH}">${pg}<text x="12" y="22" class="jlbl jlbl--sm">${closed ? 'Closed ✓ ΣF = 0' : 'Gap = resultant (not in equilibrium yet)'}</text></svg>`;
+    pg += `<circle cx="${PX(0)}" cy="${PY(0)}" r="7" fill="${closed ? 'var(--mint)' : 'var(--hl)'}" stroke="var(--outline)" stroke-width="3"/>`;
+    if (!closed) pg += `<line x1="${PX(pts[pts.length - 1][0])}" y1="${PY(pts[pts.length - 1][1])}" x2="${PX(0)}" y2="${PY(0)}" stroke="var(--hl)" stroke-width="3" stroke-dasharray="6 6"/>`;
+    $('#jPoly', app).innerHTML = `<svg class="truss-svg" viewBox="0 0 ${PW} ${PH}">${pg}<text x="12" y="22" class="jlbl jlbl--sm">${closed ? 'Closed: ΣF = 0' : 'Gap = resultant (not in equilibrium yet)'}</text></svg>`;
     // readouts
     const r = $('#jRead', app);
     if (r) r.innerHTML = `<span class="pill ${Math.abs(R[0]) <= tol() ? 'pill--ok' : 'pill--bad'}">ΣF<sub>x</sub> = ${fmt(R[0], 2)}</span><span class="pill ${Math.abs(R[1]) <= tol() ? 'pill--ok' : 'pill--bad'}">ΣF<sub>y</sub> = ${fmt(R[1], 2)}</span>${closed ? `<span class="pill pill--ok">Balanced! ${C.forces.filter(f => f.kind === 'unk').map(f => `${f.name} = ${fmt(Math.abs(val(f)), 2)} ${C.unit} (${state(val(f))})`).join(' · ')}</span>` : ''}`;
@@ -396,7 +397,7 @@ function cutterLab(app) {
   let which = 'pratt', m, sol, unit, part = 0, p1, p2, drag = null;
   const W = 900, H = 460, PAD = 60;
   app.innerHTML = `${crumbs('Section Cutter')}
-  <header class="lhead"><div><div class="kicker">Lab 3</div><h1>Section Cutter</h1><div class="lhead__ar">اسحب أطراف خط القطع (الدواير اللي لونها salmon) في أي اتجاه. القطع الصح لازم يقسم الـ truss لحتتين، ويعدّي على 3 members أو أقل.</div></div><img class="lhead__face" src="${FACE('wink')}" alt=""></header>
+  <header class="lhead"><div><div class="kicker">Lab 3</div><h1>Section Cutter</h1><div class="lhead__ar">اسحب أطراف خط القطع (الدواير البرتقاني) في أي اتجاه. القطع الصح لازم يقسم الـ truss لحتتين، ويعدّي على 3 members أو أقل.</div></div><img class="lhead__face" src="${FACE('wink')}" alt=""></header>
   <div class="block"><div class="seg seg--wrap" id="cModels">${Object.entries(OPTS).map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === which}">${n}</button>`).join('')}</div></div>
   <div class="block stage"><div class="stage__bar"><div class="stage__title" id="cTitle"></div>${legend}</div><div id="csv2" class="builder__canvas"></div>
     <div class="controls"><div class="seg" id="cPart"><button data-p="0" aria-pressed="true">Keep part 1</button><button data-p="1" aria-pressed="false">Keep part 2</button></div><button class="mt-btn mt-btn--secondary mt-btn--sm" id="cVert">Make it vertical</button></div>
@@ -438,10 +439,10 @@ function cutterLab(app) {
     $('#cTitle', app).textContent = OPTS[which];
     const how = cut.length <= 3 && divides ? momentHow(m, cut) : [];
     const msg = !cut.length ? 'اسحب الخط لحد ما يعدّي على members.' : !divides ? 'القطع لسه ما قسمش الـ truss لحتتين. طوّل الخط لحد ما يعدّي من فوق لتحت خالص.' : cut.length > 3 ? `القطع عدّى على ${cut.length} members، والحتة الواحدة ليها 3 معادلات بس. غيّر مكان القطع، أو طلّع member منهم بالـ joints الأول.` : 'قطع صح! خُد الـ moment عند النقطة اللي في جدول «Use» عشان يطلعلك مجهول واحد على طول.';
-    $('#cinfo2', app).innerHTML = `<div class="readout"><span class="pill ${cut.length && cut.length <= 3 ? 'pill--ok' : 'pill--bad'}">Members cut: <b>${cut.length}</b></span><span class="pill ${divides ? 'pill--ok' : 'pill--bad'}">${divides ? 'Splits into 2 parts ✓' : 'Doesn’t split the truss'}</span></div>
+    $('#cinfo2', app).innerHTML = `<div class="readout"><span class="pill ${cut.length && cut.length <= 3 ? 'pill--ok' : 'pill--bad'}">Members cut: <b>${cut.length}</b></span><span class="pill ${divides ? 'pill--ok' : 'pill--bad'}">${divides ? 'Splits into 2 parts <i class="mk"></i>' : 'Doesn’t split the truss'}</span></div>
       <p class="ar" style="margin:10px 0">${msg}</p>
       ${how.length ? `<div class="tablewrap"><table class="results"><thead><tr><th>Cut member</th><th>Use</th><th>Force</th><th>T/C</th></tr></thead><tbody>${how.map(([mm, h]) => { const f = sol.forces[key(...mm)]; return `<tr><td>${mm[0]}${mm[1]}</td><td>${h}</td><td>${fmt(Math.abs(f), 2)} ${unit}</td><td class="tag-${state(f)}">${state(f) === 'Z' ? '0' : state(f)}</td></tr>`; }).join('')}</tbody></table></div>` : ''}
-      ${which === 'howe' || which === 'pratt' ? `<div class="khamseena" style="margin-top:14px"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M3 2h14c0 4-3.4 6-3.4 10S16 18.5 16 22H4c0-3.5 2.4-6 2.4-10S3 6 3 2z M5 6.5h10"/></svg><div><div class="khamseena__k">في الخمسينة</div><div class="khamseena__t">قارن الـ diagonals في Pratt وHowe: في Pratt شغالين Tension، وفي Howe شغالين Compression. نفس الأحمال، بس اتجاه الـ diagonal غيّر كل حاجة. وعشان كده Pratt بيناسب الحديد (القضبان الرفيعة بتستحمل الشد كويس).</div></div></div>` : ''}`;
+      ${which === 'howe' || which === 'pratt' ? `<div class="khamseena" style="margin-top:14px">${spot('tea', 'spot--tile')}<div><div class="khamseena__k">في الخمسينة</div><div class="khamseena__t">قارن الـ diagonals في Pratt وHowe: في Pratt شغالين Tension، وفي Howe شغالين Compression. نفس الأحمال، بس اتجاه الـ diagonal غيّر كل حاجة. وعشان كده Pratt بيناسب الحديد (القضبان الرفيعة بتستحمل الشد كويس).</div></div></div>` : ''}`;
     bind(Fm);
   }
   function bind(Fm) {
