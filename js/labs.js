@@ -1,6 +1,6 @@
 // Comnt Trusses Lab — Stage 2: Virtual Labs (Truss Builder · Joint Lab · Section Cutter)
 import { solve, svg, key, state, fmt, norm, frame } from './truss.js';
-import { MODELS } from './content.js';
+import { MODELS, photoStrip } from './content.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -144,7 +144,8 @@ function builder(app) {
       <div class="card" id="bStatus" aria-live="polite"></div>
       <div class="card" id="bTable" style="padding:14px"></div>
     </aside>
-  </div>`;
+  </div>
+  <div class="block">${photoStrip(['roof', 'imbaba'], 'اللي بتبنيه هنا موجود حواليك في كل حتة:')}</div>`;
   $('#bUnit', app).value = unit;
 
   const ids = () => Object.keys(M.joints);
@@ -307,7 +308,8 @@ function jointLab(app) {
     <div class="stage"><div class="stage__bar"><div class="stage__title">Free-body diagram of the pin</div>${legend}</div><div id="jFbd"></div></div>
     <div class="stage"><div class="stage__bar"><div class="stage__title">Force polygon (tip-to-tail)</div><div class="stage__note">Closed polygon = equilibrium</div></div><div id="jPoly"></div></div>
   </div>
-  <div class="block card" id="jCtrl"></div>`;
+  <div class="block card" id="jCtrl"></div>
+  <div class="block">${photoStrip(['gusset'], 'الـ pin اللي بتوزنه هنا، في الحقيقة شكله كده:')}</div>`;
 
   const reset = () => { C = buildCase(JOINT_CASES[ci]); vals = Object.fromEntries(C.forces.filter(f => f.kind === 'unk').map(f => [f.k, 0])); drawCtrl(); draw(); };
   const val = f => f.kind === 'unk' ? vals[f.k] : f.value;
@@ -401,7 +403,8 @@ function cutterLab(app) {
   <div class="block"><div class="seg seg--wrap" id="cModels">${Object.entries(OPTS).map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === which}">${n}</button>`).join('')}</div></div>
   <div class="block stage"><div class="stage__bar"><div class="stage__title" id="cTitle"></div>${legend}</div><div id="csv2" class="builder__canvas"></div>
     <div class="controls"><div class="seg" id="cPart"><button data-p="0" aria-pressed="true">Keep part 1</button><button data-p="1" aria-pressed="false">Keep part 2</button></div><button class="mt-btn mt-btn--secondary mt-btn--sm" id="cVert">Make it vertical</button></div>
-    <div id="cinfo2" style="margin-top:12px"></div></div>`;
+    <div id="cinfo2" style="margin-top:12px"></div></div>
+  <div class="block">${photoStrip(['pratt', 'warren'], 'المهندس بيقطع كباري زي دي على الورق عشان يعرف قوة member واحد بسرعة:')}</div>`;
 
   function load() {
     if (which === 'builder') { try { const s = JSON.parse(localStorage.getItem(LS)); m = s.model; unit = s.unit; } catch { m = null; } }

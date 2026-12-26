@@ -1,6 +1,6 @@
 // Comnt Academy · Trusses Lab — app shell, router, lessons and widgets
 import { solve, svg, key, state, fmt, counts } from './truss.js';
-import { LESSONS, VIDEOS, MODELS, WALK1, FACTS } from './content.js';
+import { LESSONS, VIDEOS, MODELS, WALK1, FACTS, photoStrip } from './content.js';
 import { labs } from './labs.js';
 import { practice } from './practice.js';
 import { games } from './games.js';
@@ -194,6 +194,7 @@ function block(b, L, s, i) {
     case 'tea': return `<div class="tea"><div class="block__head" style="margin-bottom:10px">${chip('tea')}<span class="ar" style="font-weight:700">استراحة شاي: الخلاصة في ٣٠ ثانية</span></div><ul class="ar">${b.items.map(x => `<li><span>${x}</span></li>`).join('')}</ul></div>`;
     case 'quiz': return `<div data-quiz="${L.id}-${s.id}"></div>`;
     case 'videos': return `<div class="vids">${b.ids.map(id => `<div data-vid="${id}"></div>`).join('')}</div>`;
+    case 'photos': return photoStrip(b.ids);
     case 'comment': return `<div data-comment="${L.id}" data-q="${encodeURIComponent(b.q)}"></div>`;
   }
   return '';

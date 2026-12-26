@@ -88,6 +88,25 @@ export const MODELS = {
 };
 
 // ---------- Lessons ----------
+// Real-world photos (Wikimedia Commons, stored locally as .webp). Credits shown under each photo.
+export const PHOTOS = {
+  imbaba: { src: 'photos/imbaba.webp', alt: 'Imbaba Bridge over the Nile, Cairo', ar: '<b>كوبري إمبابة</b> في القاهرة: كوبري حديد على النيل، كله members مستقيمة متوصّلة في مثلثات.', credit: 'Waelfouda · CC BY-SA 4.0 · Wikimedia Commons' },
+  eiffel: { src: 'photos/eiffel.webp', pos: '50% 80%', alt: 'Eiffel Tower, Paris', ar: '<b>برج إيفل</b>: truss عملاق ثلاثي الأبعاد (space truss). قرّب الصورة وعدّ المثلثات.', credit: 'Benh LIEU SONG · CC BY-SA 3.0 · Wikimedia Commons' },
+  roof: { src: 'photos/roof-truss.webp', alt: 'Wooden roof trusses on a house under construction', ar: '<b>Roof trusses</b> خشب في بيت تحت الإنشاء: كل truss بيبدأ بمثلث وبيكبر بـ 2 members + 1 joint.', credit: 'Wikideas1 · CC0 · Wikimedia Commons' },
+  gusset: { src: 'photos/gusset-pylon.webp', alt: 'Bolted gusset plate in a power-line tower', ar: 'الـ joint الحقيقي مش pin: دي <b>gusset plate</b> بمسامير في برج كهربا. بنعتبرها pin لأن الـ members بتشيل على محورها تقريبًا.', credit: 'Smial · CC BY-SA 2.0 DE · Wikimedia Commons' },
+  i35w: { src: 'photos/i35w-gusset.webp', alt: 'Bowed gusset plates on the I-35W bridge, 2003', ar: 'كوبري <b>I-35W</b> في أمريكا وقع سنة 2007. التحقيق لقى إن الـ gusset plates كانت أرفع من اللازم، والصورة دي من 2003 وفيها الـ plate منحنية. الـ joints مهمة زي الـ members بالظبط.', credit: 'NTSB · Public domain · Wikimedia Commons' },
+  pratt: { src: 'photos/pratt-footbridge.webp', alt: 'Steel through-truss pedestrian bridge', ar: 'كوبري مشاة من نوع <b>through truss</b>: الـ diagonals والـ verticals اللي بتقطعهم بالـ section هما دول.', credit: '0x010C · CC BY-SA 4.0 · Wikimedia Commons' },
+  warren: { src: 'photos/warren-bridge.webp', alt: 'Warren truss bridge in New Zealand', ar: '<b>Warren truss</b>: diagonals بس من غير verticals، فالـ cut بيعدّي على 3 members بسهولة.', credit: 'Pseudopanax · Public domain · Wikimedia Commons' },
+  pylons: { src: 'photos/suez-pylons.webp', alt: 'Suez Canal overhead power-line towers', ar: 'أبراج الكهربا اللي بتعدّي <b>قناة السويس</b>: members كتير فيها قوتها صفر تحت حمل معيّن، بس بتسند الطويلة ضد الـ buckling وبتشتغل لما الريح تغيّر اتجاهها.', credit: 'U.S. Navy (P. Reilly), edit Orionist · CC BY-SA 3.0 · Wikimedia Commons' },
+};
+
+// Real-world photo strip (shared with the labs)
+export function photoStrip(ids, title) {
+  const one = ids.length === 1 ? ' photos--one' : '';
+  return `<div class="photos-wrap">${title ? `<div class="photos__title ar">${title}</div>` : ''}<div class="photos${one}">${ids.map(id => { const p = PHOTOS[id];
+    return `<figure class="photo"><img src="${p.src}" alt="${p.alt}"${p.pos ? ` style="object-position:${p.pos}"` : ''} loading="lazy" decoding="async"><figcaption class="ar">${p.ar}<small class="photo__credit" dir="ltr">${p.credit}</small></figcaption></figure>`; }).join('')}</div></div>`;
+}
+
 export const LESSONS = [
   {
     id: 1, slug: 'what-is-a-truss', title: 'What is a Truss?', ar: 'يعني إيه Truss؟ وليه المثلث بالذات؟', face: 'tea', mins: 10,
@@ -108,6 +127,7 @@ export const LESSONS = [
       ]},
       { id: 'irl', title: 'Trusses IRL', chip: 'khamseena', blocks: [
         { type: 'widget', id: 'irl' },
+        { type: 'photos', ids: ['imbaba', 'eiffel'] },
         { type: 'khamseena', ar: 'برج إيفل نفسه truss عملاق ثلاثي الأبعاد: أكتر من ١٨ ألف قطعة حديد متوصّلة بحوالي ٢.٥ مليون مسمار برشام!' },
       ]},
       { id: 'trap', title: 'Exam Trap!', chip: 'trap', blocks: [
@@ -133,6 +153,7 @@ export const LESSONS = [
         { type: 'explain', ar: `<p>الـ ${t('Simple Truss')} بيبتدي بمثلث أساسي: ${m('3 members')} و ${m('3 joints')}.</p>
 <p>بعد كده كل مرة بنضيف ${m('2 members')} جداد ونوصّلهم في ${m('joint')} جديدة واحدة. دوس على <b>Add</b> وشوف العدّاد بيتغيّر.</p>` },
         { type: 'widget', id: 'grow' },
+        { type: 'photos', ids: ['roof'] },
       ]},
       { id: 'rule', title: 'The rule', chip: 'concept', blocks: [
         { type: 'formula', html: `M = 2J − 3<small>M = number of members · J = number of joints</small>` },
@@ -167,6 +188,7 @@ export const LESSONS = [
 <li>الـ members ${t('weightless')}: وزنها صغير جدًا جنب الأحمال فبنهمله.</li>
 <li>كل الأحمال الخارجية واقعة على الـ ${t('joints')} بس، مش في نص الـ member.</li></ol>
 <p>النتيجة؟ كل member فيه قوتين بس، عند طرفيه. يعني هو ${t('Two-Force Member')}.</p>` },
+        { type: 'photos', ids: ['gusset', 'i35w'] },
         { type: 'formula', html: `Two-force member ⇒ force along its axis<small>Equal · Opposite · Collinear (on the line joining the two pins)</small>` },
         { type: 'explain', ar: `<p>ليه لازم القوة تبقى على محور الـ member؟ لو القوتين مش على نفس الخط، هيعملوا ${t('couple')} والـ member هيلف. ولأنه في ${t('equilibrium')}، لازم القوتين يبقوا متساويين، عكس بعض، وعلى نفس الخط اللي بيوصّل الـ pins.</p>
 <p>وبكده الـ member يا إمّا مشدود ${t('Tension (T)')}، يا إمّا مكبوس ${t('Compression (C)')}.</p>` },
@@ -240,6 +262,7 @@ export const LESSONS = [
 <li>خُد حتة واحدة، وارسم قوى الـ members المقطوعة كأنها أحمال خارجية (وافترضها Tension).</li>
 <li>عندك 3 معادلات: ${m('ΣFx = 0 , ΣFy = 0 , ΣM = 0')}.</li></ol>` },
         { type: 'formula', html: `Cut ≤ <span class="hl">3</span> members<small>because one segment gives only 3 equations: ΣF<sub>x</sub> = 0 · ΣF<sub>y</sub> = 0 · ΣM<sub>O</sub> = 0</small>` },
+        { type: 'photos', ids: ['pratt', 'warren'] },
       ]},
       { id: 'cutter', title: 'Section Cutter', chip: 'try', blocks: [
         { type: 'explain', ar: `<p>حرّك الـ cut على الكوبري ده (Pratt truss، كل panel طوله 2 m وارتفاعه 2 m، وعلى كل joint تحت 10 kN). شوف الـ members المقطوعة، والنقطة اللي لو أخدت عندها moment هتطلّعلك مجهول واحد على طول.</p>` },
@@ -274,6 +297,7 @@ export const LESSONS = [
       { id: 'rules', title: 'Two rules', chip: 'concept', blocks: [
         { type: 'explain', ar: `<p>الـ ${t('Zero-Force Member')} هو member قوته صفر تحت التحميل ده. بنطلّعه <strong>بالنظر</strong> قبل ما نحل، وده بيوفّر وقت كتير.</p>` },
         { type: 'widget', id: 'zfmRules' },
+        { type: 'photos', ids: ['pylons'] },
         { type: 'explain', ar: `<p><strong>الشرط المهم في القاعدتين:</strong> الـ joint ما يكونش عليها لا حمل خارجي ولا reaction.</p>
 <p>طب ليه بنبنيهم أصلًا؟ عشان الـ ${t('stability')}: بيمسكوا الـ members الطويلة المكبوسة من الـ ${t('buckling')}، ولو التحميل اتغيّر (عربية عدّت على الكوبري مثلًا) ممكن يبدأوا يشيلوا.</p>` },
       ]},
@@ -310,7 +334,7 @@ export const WALK1 = [
     eq: ['ΣF<sub>x</sub> = 0: 0.8 F<sub>BD</sub> = 400 → <span class="res">F<sub>BD</sub> = 500 N (T)</span>', 'ΣF<sub>y</sub> = 0: −1200 + F<sub>BC</sub> + 0.6 F<sub>BD</sub> = 0', '<span class="res">F<sub>BC</sub> = 900 N (T)</span>'] },
   { title: 'Step 4 · Joint C', joint: 'C', reactions: true, show: ['AB', 'AD', 'BD', 'BC', 'CD'], ar: 'عند C فاضل مجهول واحد: F<sub>CD</sub>. نستخدم ΣF<sub>y</sub>.',
     eq: ['ΣF<sub>y</sub> = 0: 0.6 F<sub>CD</sub> = 900 → <span class="res">F<sub>CD</sub> = 1500 N (C)</span>'] },
-  { title: 'Step 5 · Check', joint: 'C', reactions: true, show: ['AB', 'AD', 'BD', 'BC', 'CD'], ar: 'فاضل معادلة ما استخدمناهاش: ΣF<sub>x</sub> عند C. لو طلعت صفر يبقى الحل كله صح. 🎉',
+  { title: 'Step 5 · Check', joint: 'C', reactions: true, show: ['AB', 'AD', 'BD', 'BC', 'CD'], ar: 'فاضل معادلة ما استخدمناهاش: ΣF<sub>x</sub> عند C. لو طلعت صفر يبقى الحل كله صح.',
     eq: ['ΣF<sub>x</sub> = N<sub>C</sub> − 0.8 F<sub>CD</sub> = 1200 − 0.8(1500) = <span class="res">0 <i class="mk"></i></span>'] },
 ];
 
